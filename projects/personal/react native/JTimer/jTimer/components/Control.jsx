@@ -12,12 +12,12 @@ function Control({ isRunning, handleLeftButtonPress, handleRightButtonPress }) {
       <TouchableOpacity
         style={[
           styles.controlButtonBorder,
-          { backgroundColor: isRunning ? "#333" : "#1c1c1e" }, // fixed invalid color
+          { backgroundColor: isRunning ? "blue" : "yellow" }, // fixed invalid color
         ]}
         onPress={handleLeftButtonPress}
       >
         <View style={styles.controlButton}>
-          <Text style={{ color: isRunning ? "#fff" : "#9d9ca2" }}>
+          <Text style={{ color: isRunning ? "#fff" : "black" }}>
             {isRunning ? "Lap" : "Reset"}
           </Text>
         </View>
