@@ -15,7 +15,7 @@ const SplashScreen = ({ onFinish }) => {
   return (
     <View style={styles.container}>
       <LottieView
-        source={require("../assets/animations/jtimer-loader.json")}
+        source={require("../assets/animations/timer.json")}
         autoPlay
         loop={false}
         style={{ width: 200, height: 200 }}
