@@ -1,67 +1,72 @@
-import React, { useMemo } from "react";
-import { StyleSheet, Text, ScrollView, View } from "react-native";
-import { MotiView } from "moti";
+// components/Result.jsx
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
+import { List, Text } from "react-native-paper";
+import Animated, { FadeInRight } from "react-native-reanimated";
+
 import { displayTime } from "./utils";
 
+// Lap results list
 function Result({ results }) {
-  // Find fastest & slowest laps
-  const { fastest, slowest } = useMemo(() => {
-    if (results.length === 0) return { fastest: null, slowest: null };
-    let fastest = Math.min(...results);
-    let slowest = Math.max(...results);
-    return { fastest, slowest };
-  }, [results]);
+  if (!results || results.length === 0) {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>No laps yet</Text>
+      </View>
+    );
+  }
 
   return (
-    <ScrollView style={styles.scroll}>
-      {results.map((item, index) => {
-        const lapNumber = results.length - index;
-        let textColor = "#fff";
-
-        if (item === fastest) textColor = "#4caf50"; // green
-        if (item === slowest) textColor = "#f44336"; // red
-
-        return (
-          <MotiView
+    <View style={styles.container}>
+      <ScrollView>
+        {results.map((item, index) => (
+          <Animated.View
             key={index}
-            from={{ opacity: 0, translateY: -20 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: 400 }}
-            style={[
-              styles.resultItem,
-              { backgroundColor: index % 2 === 0 ? "#1a1a1a" : "#121212" }, // alternating rows
-            ]}
+            entering={FadeInRight.delay(50 * index)} // animation stagger
           >
-            <Text style={[styles.resultItemText, { color: textColor }]}>
-              Lap {lapNumber}
-            </Text>
-            <Text style={[styles.resultItemText, { color: textColor }]}>
-              {displayTime(item)}
-            </Text>
-          </MotiView>
-        );
-      })}
-    </ScrollView>
+            <List.Item
+              title={`Lap ${results.length - index}`}
+              description={displayTime(item)}
+              titleStyle={styles.lapTitle}
+              descriptionStyle={styles.lapTime}
+              style={styles.listItem}
+            />
+          </Animated.View>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
+  container: {
     flex: 1,
-    marginTop: 10,
+    maxHeight: 250, // ✅ keeps it scrollable instead of pushing UI
+    marginHorizontal: 10,
+    borderRadius: 10,
+    overflow: "hidden",
+    backgroundColor: "#121212",
   },
-  resultItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  listItem: {
     borderBottomWidth: 1,
-    borderBottomColor: "#313131",
-    height: 50,
-    paddingHorizontal: 20,
+    borderBottomColor: "#2C2C2C",
   },
-  resultItemText: {
+  lapTitle: {
+    color: "#E0E0E0",
+    fontWeight: "bold",
+  },
+  lapTime: {
+    color: "#E94560",
     fontSize: 16,
-    fontWeight: "500",
+  },
+  emptyContainer: {
+    alignItems: "center",
+    padding: 20,
+  },
+  emptyText: {
+    color: "#777",
+    fontStyle: "italic",
   },
 });
 

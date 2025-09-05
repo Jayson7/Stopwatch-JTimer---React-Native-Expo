@@ -1,16 +1,11 @@
-/* eslint-disable react/style-prop-object */
-// Stopwatch.jsx
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  Platform,
-  FlatList,
-} from "react-native";
-import React, { useCallback, useState, useRef, useMemo } from "react";
+// components/Stopwatch.jsx
+import React, { useCallback, useState, useRef } from "react";
+import { View, StyleSheet, SafeAreaView, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Constants from "expo-constants";
+import { Card, Text, Divider } from "react-native-paper";
+
+import Result from "./Result";
 import Control from "./Control";
 import { displayTime } from "./utils";
 import MyHeader from "./Header";
@@ -21,35 +16,27 @@ const Stopwatch = () => {
   const [results, setResults] = useState([]);
   const timer = useRef(null);
 
-  // Compute fastest & slowest laps
-  const { fastest, slowest } = useMemo(() => {
-    if (results.length < 2) return { fastest: null, slowest: null };
-    const min = Math.min(...results);
-    const max = Math.max(...results);
-    return { fastest: min, slowest: max };
-  }, [results]);
-
   // Left button → Lap / Reset
   const handleLeftButtonPress = useCallback(() => {
     if (isRunning) {
-      setResults((prev) => [time, ...prev]);
+      setResults((prev) => [time, ...prev]); // add new lap at top
     } else {
-      setResults([]);
-      setTime(0);
+      setResults([]); // clear laps
+      setTime(0); // reset timer
     }
   }, [isRunning, time]);
 
-  // Right button → Start/Stop
+  // Right button → Start / Stop
   const handleRightButtonPress = useCallback(() => {
     if (!isRunning) {
       const interval = setInterval(() => {
-        setTime((prev) => prev + 1);
-      }, 10);
+        setTime((previousTime) => previousTime + 1);
+      }, 10); // every 10ms
       timer.current = interval;
     } else {
       clearInterval(timer.current);
     }
-    setRunning((prev) => !prev);
+    setRunning((previousState) => !previousState);
   }, [isRunning]);
 
   return (
@@ -59,10 +46,16 @@ const Stopwatch = () => {
       {/* Header */}
       <MyHeader />
 
-      {/* Timer */}
-      <View style={styles.timerContainer}>
-        <Text style={styles.timerText}>{displayTime(time)}</Text>
-      </View>
+      {/* Timer display */}
+      <Card style={styles.timerCard} mode="elevated">
+        <Card.Content>
+          <Text variant="headlineLarge" style={styles.timerText}>
+            {displayTime(time)}
+          </Text>
+        </Card.Content>
+      </Card>
+
+      <Divider style={{ marginVertical: 10 }} />
 
       {/* Controls */}
       <View style={styles.controls}>
@@ -73,29 +66,8 @@ const Stopwatch = () => {
         />
       </View>
 
-      {/* Laps */}
-      <View style={styles.lapsContainer}>
-        <FlatList
-          data={results}
-          keyExtractor={(_, i) => i.toString()}
-          renderItem={({ item, index }) => {
-            const lapNumber = results.length - index;
-            let color = "#fff";
-
-            if (item === fastest) color = "green";
-            if (item === slowest) color = "red";
-
-            return (
-              <View style={styles.lapRow}>
-                <Text style={[styles.lapText, { color }]}>Lap {lapNumber}</Text>
-                <Text style={[styles.lapText, { color }]}>
-                  {displayTime(item)}
-                </Text>
-              </View>
-            );
-          }}
-        />
-      </View>
+      {/* Results */}
+      <Result results={results} />
     </SafeAreaView>
   );
 };
@@ -108,37 +80,19 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
     paddingTop: Platform.OS === "android" ? Constants.statusBarHeight : 0,
   },
-  timerContainer: {
-    flex: 0.3,
-    justifyContent: "center",
+  timerCard: {
+    margin: 20,
     alignItems: "center",
+    backgroundColor: "#1E1E1E",
+    borderRadius: 16,
   },
   timerText: {
-    fontSize: 56,
+    color: "#E94560", // accent color
     fontWeight: "bold",
-    color: "#fff",
   },
   controls: {
-    flex: 0.2,
     flexDirection: "row",
     justifyContent: "space-around",
-    alignItems: "center",
-  },
-  lapsContainer: {
-    flex: 0.5,
-    borderTopWidth: 1,
-    borderTopColor: "#333",
-  },
-  lapRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#222",
-  },
-  lapText: {
-    color: "#fff",
-    fontSize: 16,
+    marginVertical: 20,
   },
 });

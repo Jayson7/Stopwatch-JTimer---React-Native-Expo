@@ -1,75 +1,56 @@
+// components/Control.jsx
 import React from "react";
-import { StyleSheet, Text, TouchableWithoutFeedback, View } from "react-native";
-import { MotiView, AnimatePresence } from "moti";
+import { StyleSheet, View } from "react-native";
+import { Button } from "react-native-paper";
 
-function Controls({ isRunning, onStartStop, onLapReset }) {
+function Control({ isRunning, handleLeftButtonPress, handleRightButtonPress }) {
   return (
-    <View style={styles.controls}>
-      {/* Lap / Reset Button */}
-      <TouchableWithoutFeedback onPress={onLapReset}>
-        <MotiView
-          from={{ scale: 0.9, opacity: 0.8 }}
-          animate={{ scale: 1, opacity: 1 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "timing", duration: 200 }}
-          style={[
-            styles.button,
-            { backgroundColor: isRunning ? "#555" : "#9e9e9e" },
-          ]}
-        >
-          <Text style={styles.buttonText}>{isRunning ? "Lap" : "Reset"}</Text>
-        </MotiView>
-      </TouchableWithoutFeedback>
+    <View style={styles.container}>
+      {/* Left Button (Lap / Reset) */}
+      <Button
+        mode="outlined"
+        onPress={handleLeftButtonPress}
+        style={styles.button}
+        labelStyle={styles.label}
+        buttonColor={isRunning ? "#1E1E1E" : "#2C2C2C"}
+        textColor={isRunning ? "#E0E0E0" : "#9D9CA2"}
+      >
+        {isRunning ? "Lap" : "Reset"}
+      </Button>
 
-      {/* Start / Stop Button */}
-      <TouchableWithoutFeedback onPress={onStartStop}>
-        <AnimatePresence exitBeforeEnter>
-          <MotiView
-            key={isRunning ? "stop" : "start"}
-            from={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            transition={{ type: "timing", duration: 300 }}
-            style={[
-              styles.button,
-              { backgroundColor: isRunning ? "#e53935" : "#43a047" },
-            ]}
-          >
-            <Text style={styles.buttonText}>
-              {isRunning ? "Stop" : "Start"}
-            </Text>
-          </MotiView>
-        </AnimatePresence>
-      </TouchableWithoutFeedback>
+      {/* Right Button (Start / Stop) */}
+      <Button
+        mode="contained"
+        onPress={handleRightButtonPress}
+        style={[
+          styles.button,
+          { backgroundColor: isRunning ? "#E94560" : "#21BF73" },
+        ]}
+        labelStyle={[styles.label, { color: "#FFF" }]}
+      >
+        {isRunning ? "Stop" : "Start"}
+      </Button>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  controls: {
+  container: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginVertical: 20,
-    paddingHorizontal: 20,
+    justifyContent: "space-around",
+    width: "100%",
   },
   button: {
     flex: 1,
     marginHorizontal: 10,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 4,
+    borderRadius: 50, // pill-shaped
+    paddingVertical: 5,
   },
-  buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
+  label: {
+    fontSize: 16,
+    fontWeight: "bold",
+    letterSpacing: 1,
   },
 });
 
-export default Controls;
+export default React.memo(Control);
