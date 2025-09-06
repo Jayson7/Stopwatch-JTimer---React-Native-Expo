@@ -1,14 +1,10 @@
 // components/Result.jsx
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { ScrollView } from "react-native";
-
+import { StyleSheet, View, ScrollView } from "react-native";
 import { List, Text } from "react-native-paper";
 import Animated, { FadeInRight } from "react-native-reanimated";
-
 import { displayTime } from "./utils";
 
-// Lap results list
 function Result({ results }) {
   if (!results || results.length === 0) {
     return (
@@ -20,21 +16,21 @@ function Result({ results }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView>
-        {results.map((item, index) => (
-          <Animated.View
-            key={index}
-            entering={FadeInRight.delay(50 * index)} // animation stagger
-          >
-            <List.Item
-              title={`Lap ${results.length - index}`}
-              description={displayTime(item)}
-              titleStyle={styles.lapTitle}
-              descriptionStyle={styles.lapTime}
-              style={styles.listItem}
-            />
-          </Animated.View>
-        ))}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {results.map((item, index) => {
+          const id = `${item}-${index}`; // ✅ stable unique key
+          return (
+            <Animated.View key={id} entering={FadeInRight.delay(50 * index)}>
+              <List.Item
+                title={`Lap ${results.length - index}`}
+                description={displayTime(item)}
+                titleStyle={styles.lapTitle}
+                descriptionStyle={styles.lapTime}
+                style={styles.listItem}
+              />
+            </Animated.View>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -43,11 +39,14 @@ function Result({ results }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    maxHeight: 250, // ✅ keeps it scrollable instead of pushing UI
     marginHorizontal: 10,
     borderRadius: 10,
     overflow: "hidden",
     backgroundColor: "#121212",
+    maxHeight: "60%", // ✅ expands but won’t overflow screen
+  },
+  scrollContent: {
+    paddingBottom: 20,
   },
   listItem: {
     borderBottomWidth: 1,
