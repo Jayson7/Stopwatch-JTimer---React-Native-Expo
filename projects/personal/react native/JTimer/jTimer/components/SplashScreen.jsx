@@ -1,28 +1,31 @@
-/* eslint-disable import/no-extraneous-dependencies */
-// SplashScreen.jsx
-import React, { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
-import LottieView from "lottie-react-native";
+import React, { useState, useEffect } from "react";
+import { StyleSheet } from "react-native";
+import { MotiView, MotiText } from "moti";
 
-const SplashScreen = ({ onFinish }) => {
+export default function SplashScreen({ onFinish }) {
+  const [visible, setVisible] = useState(true);
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      onFinish(); // call parent to switch screen
-    }, 2500); // 2.5s splash duration
+      setVisible(false);
+      onFinish?.();
+    }, 2000);
+
     return () => clearTimeout(timer);
   }, [onFinish]);
 
   return (
-    <View style={styles.container}>
-      <LottieView
-        source={require("../assets/animations/timer.json")}
-        autoPlay
-        loop={false}
-        style={{ width: 200, height: 200 }}
-      />
-    </View>
+    <MotiView
+      style={styles.container}
+      from={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ type: "timing", duration: 600 }}
+    >
+      <MotiText style={styles.logo}>JTimer</MotiText>
+    </MotiView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -31,6 +34,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  logo: {
+    fontSize: 42,
+    fontWeight: "bold",
+    color: "#fff",
+  },
 });
-
-export default SplashScreen;

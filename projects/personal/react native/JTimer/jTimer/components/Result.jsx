@@ -1,7 +1,8 @@
 // components/Result.jsx
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import { ScrollView } from "react-native";
+
 import { List, Text } from "react-native-paper";
 import Animated, { FadeInRight } from "react-native-reanimated";
 

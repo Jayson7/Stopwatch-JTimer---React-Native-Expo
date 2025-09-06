@@ -4,12 +4,12 @@ import Stopwatch from "./components/Stopwatch";
 import SplashScreen from "./components/SplashScreen";
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   return (
     <SafeAreaProvider>
-      {showSplash ? (
-        <SplashScreen onFinish={() => setShowSplash(false)} />
+      {loading ? (
+        <SplashScreen onFinish={() => setLoading(false)} />
       ) : (
         <Stopwatch />
       )}
